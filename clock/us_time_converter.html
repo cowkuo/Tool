@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Time Zone Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .time-zones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tz-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tz-name {
+            font-weight: 600;
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .tz-time {
+            font-size: 1.8em;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .tz-offset {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .zones-grid {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .zones-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .now-indicator {
+            text-align: center;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .now-time {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌎 US Time Zone Converter</h1>
+            <p class="subtitle">Convert between US time zones instantly</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-group">
+                <div class="form-field">
+                    <label for="timeInput">Enter Time (HH:MM)</label>
+                    <input type="time" id="timeInput" value="">
+                </div>
+                <div class="form-field">
+                    <label for="tzSelect">From Time Zone</label>
+                    <select id="tzSelect">
+                        <option value="EST">Eastern (EST/EDT)</option>
+                        <option value="CST">Central (CST/CDT)</option>
+                        <option value="MST">Mountain (MST/MDT)</option>
+                        <option value="PST">Pacific (PST/PDT)</option>
+                        <option value="AKST">Alaska (AKST/AKDT)</option>
+                        <option value="HST">Hawaii (HST)</option>
+                        <option value="Taipei">Taipei (TST)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="now-indicator">
+                <div>Your current time: <span class="now-time" id="currentTime">--:--</span> (Taipei, UTC+8)</div>
+            </div>
+        </div>
+
+        <div class="zones-grid">
+            <div class="zones-title">Current Time in US Time Zones</div>
+            <div class="time-zones" id="timeZones"></div>
+        </div>
+    </div>
+
+    <script>
+        const timeZones = [
+            { name: 'Eastern Time', abbr: 'EST', offset: -5, offset_dst: -4 },
+            { name: 'Central Time', abbr: 'CST', offset: -6, offset_dst: -5 },
+            { name: 'Mountain Time', abbr: 'MST', offset: -7, offset_dst: -6 },
+            { name: 'Pacific Time', abbr: 'PST', offset: -8, offset_dst: -7 },
+            { name: 'Alaska Time', abbr: 'AKST', offset: -9, offset_dst: -8 },
+            { name: 'Hawaii Time', abbr: 'HST', offset: -10, offset_dst: -10 }
+        ];
+
+        function isDaylightSavingTime(date) {
+            // US DST: 2nd Sunday in March to 1st Sunday in November
+            const year = date.getUTCFullYear();
+            const march = new Date(year, 2, 1);
+            const november = new Date(year, 10, 1);
+
+            // Find 2nd Sunday in March
+            const marchDays = 0;
+            let marchSunday = 0;
+            for (let i = 1; i <= 31; i++) {
+                march.setDate(i);
+                if (march.getDay() === 0) {
+                    marchSunday++;
+                    if (marchSunday === 2) {
+                        march.setDate(i);
+                        break;
+                    }
+                }
+            }
+
+            // Find 1st Sunday in November
+            for (let i = 1; i <= 30; i++) {
+                november.setDate(i);
+                if (november.getDay() === 0) {
+                    november.setDate(i);
+                    break;
+                }
+            }
+
+            return date >= march && date < november;
+        }
+
+        function getOffset(tz) {
+            const now = new Date();
+            const isDST = isDaylightSavingTime(now);
+            const tzInfo = timeZones.find(t => t.abbr === tz);
+            if (!tzInfo) return 0;
+            return isDST ? tzInfo.offset_dst : tzInfo.offset;
+        }
+
+        function formatTime(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        function updateTimeZones() {
+            const now = new Date();
+            const container = document.getElementById('timeZones');
+            const isDST = isDaylightSavingTime(now);
+
+            container.innerHTML = timeZones.map(tz => {
+                const offset = isDST ? tz.offset_dst : tz.offset;
+                const utcTime = new Date(now.getTime() + now.getTimezoneOffset() * 60000);
+                const tzTime = new Date(utcTime.getTime() + offset * 3600000);
+                const timeStr = formatTime(tzTime);
+                const offsetStr = `UTC${offset >= 0 ? '+' : ''}${offset}`;
+
+                return `
+                    <div class="tz-card">
+                        <div class="tz-name">${tz.name}</div>
+                        <div class="tz-time">${timeStr}</div>
+                        <div class="tz-offset">${offsetStr}${isDST ? ' (DST)' : ''}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateCurrentTime() {
+            const taipei = new Date();
+            document.getElementById('currentTime').textContent = formatTime(taipei);
+        }
+
+        // Initialize
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('timeInput').value = `${hours}:${minutes}`;
+
+        updateTimeZones();
+        updateCurrentTime();
+
+        // Update every minute
+        setInterval(() => {
+            updateTimeZones();
+            updateCurrentTime();
+        }, 60000);
+    </script>
+</body>
+</html>
